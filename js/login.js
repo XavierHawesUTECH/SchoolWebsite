@@ -6,6 +6,12 @@
 /* Falls back to the default if app.js is an old copy without STUDENT_PASSWORD */
 const studentPassword = typeof STUDENT_PASSWORD === "undefined" ? "password123" : STUDENT_PASSWORD;
 
+/* Show the "Your name" box when the teacher account is being used */
+const teacherNameRow = document.getElementById('teacherNameRow');
+document.getElementById('loginUser').addEventListener('input', function() {
+    teacherNameRow.hidden = this.value.trim().toLowerCase() !== 'teacher';
+});
+
 document.getElementById('loginForm').addEventListener('submit', function(event) {
     event.preventDefault();
 
@@ -26,6 +32,19 @@ document.getElementById('loginForm').addEventListener('submit', function(event) 
                 teacherId: "",
                 studentId: student.id,
             };
+        }
+    }
+
+    /* Teachers can sign in under their own name */
+    if (account && account.role === "teacher") {
+        const typedName = document.getElementById('teacherName').value.trim();
+        if (typedName !== "") {
+            try {
+                account = { ...account, name: requireName(typedName, "Your name") };
+            } catch (error) {
+                showMessage('loginResult', error.message, 'error');
+                return;
+            }
         }
     }
 
