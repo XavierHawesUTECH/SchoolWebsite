@@ -511,3 +511,5 @@ td input {
     scroll-behavior: auto;
   }
 }
+
+[hidden] { display: none !important; }
