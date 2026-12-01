@@ -1,9 +1,9 @@
 /*Garren Burke - [2510158] & Xavier Hawes - [2504358] @ Thursday 1-3pm*/
 
 :root {
-  --green: #0b3d91;   /* main blue */
-  --deep: #07245c;    /* navy */
-  --gold: #ffcc00;    /* yellow */
+  --green: #0b3d91;
+  --deep: #07245c;
+  --gold: #ffcc00;
   --ink: #172033;
   --bg: #f2f6fc;
   --card: #ffffff;
@@ -13,7 +13,6 @@
   --bad: #b3261e;
   --space: 1rem;
   --radius: 0.6rem;
-}
 }
 
 *,
@@ -95,7 +94,7 @@ a {
 }
 
 .nav a {
-  color: #e7f0ec;
+  color: #e6eefc;
   text-decoration: none;
   padding: 0.4rem 0.8rem;
   border-radius: 0.4rem;
@@ -136,12 +135,12 @@ a {
 
 .hero p {
   max-width: 50ch;
-  color: #d6e6df;
+  color: #d4e2fa;
 }
 
 .site-footer {
   background: var(--deep);
-  color: #cfe0d8;
+  color: #cddcf6;
   text-align: center;
   padding: 1.2rem;
 }
@@ -168,7 +167,7 @@ button:hover {
 }
 
 button:disabled {
-  background: #9fb1a9;
+  background: #9fb1cc;
   cursor: not-allowed;
   transform: none;
 }
@@ -180,7 +179,7 @@ button:disabled {
 }
 
 button.secondary {
-  background: #e4ece8;
+  background: #e3eaf7;
   color: var(--ink);
 }
 
@@ -245,7 +244,7 @@ select,
 textarea {
   font: inherit;
   padding: 0.5rem;
-  border: 1px solid #9fb1a9;
+  border: 1px solid #9fb1cc;
   border-radius: 0.4rem;
   background: #fff;
   width: 100%;
@@ -297,13 +296,13 @@ td {
 }
 
 thead th {
-  background: #e4ece8;
+  background: #e3eaf7;
   font-size: 0.9rem;
 }
 
 tfoot td {
   font-weight: 700;
-  background: #f3f6f4;
+  background: #f2f6fc;
 }
 
 td input {
@@ -430,7 +429,7 @@ td input {
 .steps span {
   padding: 0.2rem 0.8rem;
   border-radius: 99px;
-  background: #e4ece8;
+  background: #e3eaf7;
 }
 
 .steps span.active {
@@ -501,3 +500,14 @@ td input {
   }
 }
 
+/* ---------- Respect reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
