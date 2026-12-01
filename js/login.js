@@ -6,10 +6,22 @@
 /* Falls back to the default if app.js is an old copy without STUDENT_PASSWORD */
 const studentPassword = typeof STUDENT_PASSWORD === "undefined" ? "password123" : STUDENT_PASSWORD;
 
-/* Show the "Your name" box when the teacher account is being used */
 const teacherNameRow = document.getElementById('teacherNameRow');
+const teacherSubjectsRow = document.getElementById('teacherSubjectsRow');
+
+/* One checkbox per subject; Mathematics and Information Technology start ticked */
+const DEFAULT_TEACHER_SUBJECTS = ["Mathematics", "Information Technology"];
+document.getElementById('teacherSubjects').innerHTML = SUBJECTS.map((subject, index) => `
+    <label class="inline" for="subject${index}">
+        <input type="checkbox" id="subject${index}" class="teacher-subject" value="${subject}"
+               ${DEFAULT_TEACHER_SUBJECTS.includes(subject) ? "checked" : ""}>
+        ${subject}
+    </label>`).join("");
+
 document.getElementById('loginUser').addEventListener('input', function() {
-    teacherNameRow.hidden = this.value.trim().toLowerCase() !== 'teacher';
+    const isTeacher = this.value.trim().toLowerCase() === 'teacher';
+    teacherNameRow.hidden = !isTeacher;
+    teacherSubjectsRow.hidden = !isTeacher;
 });
 
 document.getElementById('loginForm').addEventListener('submit', function(event) {
@@ -47,6 +59,23 @@ document.getElementById('loginForm').addEventListener('submit', function(event) 
             }
         }
     }
+
+    /* Add (or update) the teacher in the directory shown on the About us page */
+if (account && account.role === "teacher") {
+    const teachers = loadData("teachers", []);
+    const existing = teachers.find(t => t.name.trim().toLowerCase() === account.name.trim().toLowerCase());
+    if (existing) {
+        existing.subjects = account.subjects;
+    } else {
+        let highest = 0;
+        teachers.forEach(t => {
+            const number = Number(t.id.slice(1));
+            if (number > highest) highest = number;
+        });
+        teachers.push({ id: "t" + (highest + 1), name: account.name, subjects: account.subjects });
+    }
+    saveData("teachers", teachers);
+}
 
     if (account) {
         saveSession(account);
