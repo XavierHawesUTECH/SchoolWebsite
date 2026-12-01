@@ -3,6 +3,9 @@
 
 "use strict";
 
+/* Falls back to the default if app.js is an old copy without STUDENT_PASSWORD */
+const studentPassword = typeof STUDENT_PASSWORD === "undefined" ? "password123" : STUDENT_PASSWORD;
+
 document.getElementById('loginForm').addEventListener('submit', function(event) {
     event.preventDefault();
 
@@ -12,7 +15,7 @@ document.getElementById('loginForm').addEventListener('submit', function(event) 
     let account = ACCOUNTS.find(acc => acc.username === username && acc.password === password);
 
     /* Not a staff account: try a registered student's name (case-insensitive) */
-    if (!account && password === STUDENT_PASSWORD) {
+    if (!account && password === studentPassword) {
         const typed = username.trim().toLowerCase();
         const student = loadData("students", []).find(s => s.name.trim().toLowerCase() === typed);
         if (student) {
