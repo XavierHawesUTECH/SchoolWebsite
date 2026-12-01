@@ -49,6 +49,12 @@ document.getElementById('loginForm').addEventListener('submit', function(event) 
 
     /* Teachers can sign in under their own name */
     if (account && account.role === "teacher") {
+        const chosen = Array.from(document.querySelectorAll('.teacher-subject:checked')).map(box => box.value);
+    if (chosen.length === 0) {
+    showMessage('loginResult', 'Tick at least one subject that you teach.', 'error');
+    return;
+}
+account = { ...account, subjects: chosen };
         const typedName = document.getElementById('teacherName').value.trim();
         if (typedName !== "") {
             try {
