@@ -278,9 +278,6 @@ function buildPageFrame() {
       location.href = "index.html";
     });
   }
-
-  byId("siteFooter").textContent =
-    "\u00A9 " + COPYRIGHT_YEAR + " " + SCHOOL_NAME + ", " + SCHOOL_ADDRESS + ". " + SCHOOL_MOTTO;
 }
 
 seedData();
