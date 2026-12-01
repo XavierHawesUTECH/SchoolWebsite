@@ -11,7 +11,7 @@ function startDashboard() {
     }
 
     const view = byId("view");
-    const isReadOnly = session.role === "viewer";
+    const isReadOnly = false;
     let flashStudentId = ""; // row to highlight after a change
     let teacherStep = { subject: "", grade: 0 }; // teacher workflow state
 
@@ -118,9 +118,10 @@ function startDashboard() {
             { key: "cards", label: "Report cards" },
             { key: "search", label: "Search" },
         ],
-        viewer: [
-            { key: "search", label: "Search" },
-            { key: "reports", label: "Reports" },
+        student: [
+            { key: "myprofile", label: "My profile" },
+            { key: "mygrades", label: "My grades" },
+            { key: "myfees", label: "My fees" },
         ],
     };
 
@@ -136,6 +137,9 @@ function startDashboard() {
         else if (key === "cards") showReportCards();
         else if (key === "search") showSearch();
         else if (key === "reports") showReports();
+        else if (key === "myprofile") showMyProfile();
+        else if (key === "mygrades") showMyGrades();
+        else if (key === "myfees") showMyFees();
     }
 
     /* ====================================================
@@ -430,7 +434,7 @@ function startDashboard() {
         });
 
         onAll(".set-tuition", "click", event => {
-                      const id = event.currentTarget.value;
+            const id = event.currentTarget.value;
             const answer = prompt("New tuition amount (J$) for " + id, String(feeOf(id).tuition));
             if (answer === null) return; // cancelled
             try {
@@ -774,10 +778,97 @@ function startDashboard() {
         byId("reportFilters").addEventListener("submit", event => event.preventDefault());
     }
 
+    /* ====================================================
+       STUDENT: only the logged-in student's own records.
+       The id always comes from the session, never from user input.
+       ==================================================== */
+    function myRecord() {
+        const student = session.studentId ? findStudent(session.studentId) : null;
+        if (student === null) {
+            view.innerHTML = '<p class="msg error">Your student record could not be found. Please contact the school office.</p>';
+        }
+        return student;
+    }
+
+    function showMyProfile() {
+        const student = myRecord();
+        if (student === null) return;
+        view.innerHTML = `
+            <h2>My profile</h2>
+            <article class="card">
+                <h3>${escapeHtml(student.name)}</h3>
+                <p>${escapeHtml(student.id)} &middot; Grade ${student.grade} &middot; ${escapeHtml(student.semester)}<br>
+                   ${escapeHtml(student.email)} &middot; ${escapeHtml(student.phone)}</p>
+                <p><strong>Average:</strong> ${averageText(student.id)}
+                   &middot; <strong>Fees:</strong> ${badgeFor(student.id)}</p>
+            </article>`;
+    }
+
+    function showMyGrades() {
+        const student = myRecord();
+        if (student === null) return;
+
+        const scores = scoresOf(student.id);
+        const average = averageOf(student.id);
+        const classmates = getStudents().filter(other => other.grade === student.grade);
+        const ahead = classmates.filter(other => (averageOf(other.id) || 0) > (average || 0)).length;
+
+        const rows = SUBJECTS.map(subject => {
+            if (scores[subject] === undefined) {
+                return `<tr><td>${subject}</td><td colspan="3">Not yet graded</td></tr>`;
+            }
+            return `<tr><td>${subject}</td><td>${scores[subject]}</td><td>${letterFor(scores[subject])}</td><td>${remarkFor(scores[subject])}</td></tr>`;
+        }).join("");
+
+        const averageLine = average === null ? "n/a" : roundOne(average) + " (" + letterFor(average) + ")";
+
+        view.innerHTML = `
+            <h2>My grades</h2>
+            <article class="report-card">
+                <h3>${escapeHtml(SCHOOL_NAME)}: Report card</h3>
+                <p><strong>${escapeHtml(student.name)}</strong> (${escapeHtml(student.id)}) &middot; Grade ${student.grade} &middot; ${escapeHtml(student.semester)}</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Subject</th><th>Score</th><th>Grade</th><th>Remark</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>
+                <p><strong>Average:</strong> ${averageLine}
+                   &middot; <strong>Position in grade:</strong> ${ahead + 1} of ${classmates.length}</p>
+            </article>
+            <p class="no-print"><button type="button" id="printMine">Print report card</button></p>`;
+        byId("printMine").addEventListener("click", () => window.print());
+    }
+
+    function showMyFees() {
+        const student = myRecord();
+        if (student === null) return;
+        const fee = feeOf(student.id);
+
+        const payments = fee.payments.length === 0
+            ? "<li>No payments yet.</li>"
+            : fee.payments.map(payment => `<li>${escapeHtml(payment.date)}: ${formatMoney(payment.amount)}</li>`).join("");
+
+        view.innerHTML = `
+            <h2>My fees</h2>
+            <article class="card">
+                <h3>Financial statement</h3>
+                <p>Tuition ${formatMoney(fee.tuition)} &middot; Paid ${formatMoney(totalPaid(student.id))}
+                   &middot; Balance ${formatMoney(balanceOf(student.id))} ${badgeFor(student.id)}</p>
+                <h4>Payments</h4>
+                <ul>${payments}</ul>
+            </article>`;
+    }
+
     /* ---------- Build the tabs and open the first one ---------- */
     byId("welcome").textContent = "Welcome, " + session.name + " (" + session.role + ")";
 
     const tabs = TABS[session.role];
+    if (!tabs) {
+        clearSession();
+        location.href = "login.html";
+        return;
+    }
     byId("tabs").innerHTML = tabs
         .map(tab => `<button type="button" value="${tab.key}">${tab.label}</button>`)
         .join("");
@@ -791,4 +882,3 @@ function startDashboard() {
 }
 
 startDashboard();
-
