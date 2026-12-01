@@ -82,6 +82,7 @@ function saveSession(account) {
     name: account.name,
     teacherId: account.teacherId,
     studentId: account.studentId || "",
+    subjects: account.subjects || [],
   };
   sessionStorage.setItem(STORAGE_PREFIX + "session", JSON.stringify(session));
 }
