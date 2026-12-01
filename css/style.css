@@ -1,18 +1,19 @@
 /*Garren Burke - [2510158] & Xavier Hawes - [2504358] @ Thursday 1-3pm*/
 
 :root {
-  --green: #0f4d3a;
-  --deep: #0a3326;
-  --gold: #f2b705;
-  --ink: #1b2a26;
-  --bg: #f3f6f4;
+  --green: #0b3d91;   /* main blue */
+  --deep: #07245c;    /* navy */
+  --gold: #ffcc00;    /* yellow */
+  --ink: #172033;
+  --bg: #f2f6fc;
   --card: #ffffff;
-  --line: #d5ded9;
+  --line: #d3dcec;
   --ok: #1b7a43;
   --warn: #a86a00;
   --bad: #b3261e;
   --space: 1rem;
   --radius: 0.6rem;
+}
 }
 
 *,
