@@ -459,7 +459,7 @@ function startDashboard() {
        ==================================================== */
     function showTeacherEntry() {
         const matches = getTeachers().filter(teacher => teacher.id === session.teacherId);
-        const subjects = matches.length > 0 ? matches[0].subjects : [];
+        const subjects = session.subjects && session.subjects.length > 0 ? session.subjects : SUBJECTS;
         const hasSubject = teacherStep.subject !== "";
         const hasGrade = teacherStep.grade !== 0;
 
