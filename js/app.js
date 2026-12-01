@@ -29,8 +29,11 @@ const NAME_CHARACTERS =
 const ACCOUNTS = [
   { username: "admin", password: "admin123", role: "admin", name: "System Administrator", teacherId: "" },
   { username: "teacher", password: "teach123", role: "teacher", name: "Mrs. Patricia Gordon", teacherId: "t1" },
-  { username: "viewer", password: "view123", role: "viewer", name: "Authorised Viewer", teacherId: "" },
 ];
+
+/* Students sign in with their registered full name and this shared password.
+   Their records come from localStorage, so students added by the admin can log in too. */
+const STUDENT_PASSWORD = "password123";
 
 /* ---------- Short DOM helpers ---------- */
 const byId = (id) => document.getElementById(id);
@@ -78,6 +81,7 @@ function saveSession(account) {
     role: account.role,
     name: account.name,
     teacherId: account.teacherId,
+    studentId: account.studentId || "",
   };
   sessionStorage.setItem(STORAGE_PREFIX + "session", JSON.stringify(session));
 }
